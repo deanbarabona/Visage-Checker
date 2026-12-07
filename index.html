@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outlanders Visage Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('vcTheme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* VOICE: a hunter's pocket tool, fast and one handed.
+   IDEA: an ink sketch plate stamped with a red hunter's seal grade.
+   PICTURE: the seal grade and live score, pinned to the top while you edit.
+   COLOUR and TYPE: ink or paper ground, vermilion seal, game quality colours blue/purple/gold; Barlow Condensed + Barlow.
+   LAYOUT: one column of numbered steps: Visage, Base, Substats, Result. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#0f1116);--panel:light-dark(#fff,#181b22);--soft:light-dark(#f4f5f8,#20242d);--line:light-dark(#d8dce3,#2c313b);--ink:light-dark(#141720,#eef0f4);--mute:light-dark(#596070,#9aa2b1);--seal:#e5482d;--rare:light-dark(#2a74b8,#6cb4ef);--epic:light-dark(#7d4cc0,#c39cf2);--sup:light-dark(#946a00,#e8c35a);--bad:light-dark(#c0392b,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 12px;font-weight:600}
+select,input{font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+.r0{--q:var(--rare)}.r1{--q:var(--epic)}.r2{--q:var(--sup)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-Flames" viewBox="0 0 24 24"><path fill="currentColor" d="M12.5 2c.6 3.6 6 6 6 12a6.5 6.5 0 0 1-13 0c0-3 1.7-5 3.2-6.3.1 1.9.9 3.1 2.1 3.4C10.4 8 10.6 4.8 12.5 2z"/></symbol>
+<symbol id="i-Water" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C9.2 6.6 5 10.6 5 15a7 7 0 0 0 14 0c0-4.4-4.2-8.4-7-13z"/><path d="M9 15.5a3 3 0 0 0 3 3" stroke="#1c1f27" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="i-Frost" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.8 10.4 7 9.2l-.6-3.4M20.2 13.6 17 14.8l.6 3.4M3.8 13.6 7 14.8l-.6 3.4M20.2 10.4 17 9.2l.6-3.4"/></g></symbol>
+<symbol id="i-Thunder" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z"/></symbol>
+<symbol id="i-Dragon" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M6 3c3 5 3 12-1 18"/><path d="M12 2.5c3 5.5 3 13 0 19"/><path d="M18 3c3 5 2 12-1.5 18"/></g></symbol>
+<symbol id="i-Combat" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M4 4l11 11M20 4 9 15M13 17l4-4M11 17l-4-4M16.5 16.5 20 20M7.5 16.5 4 20"/></g></symbol>
+<symbol id="i-Might" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 12.5l7-7 7 7M5 19.5l7-7 7 7"/></g></symbol>
+<symbol id="i-Grace" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></symbol>
+<symbol id="i-Guidance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path fill="currentColor" d="M12 5.5 15 12l-3 6.5L9 12z"/></symbol>
+<symbol id="i-Protection" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l8 3v6.2c0 5-3.4 9-8 10.8-4.6-1.8-8-5.8-8-10.8V5z"/><path d="M12 7v9M8 11h8" stroke="#1c1f27" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-Resonance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="3 3"/></g></symbol>
+<symbol id="i-Tempest" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/><path d="M3 19h6"/></g></symbol>
+</defs></svg>
+<style>
+.ink{display:inline-grid;place-items:center;width:var(--s,28px);height:var(--s,28px);border-radius:8px;background:#1c1f27;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);flex:none;vertical-align:middle}
+.ink svg{width:64%;height:64%}
+.cost{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#1c1f27;color:#f1e3c0;font:700 18px "Barlow Condensed",sans-serif;flex:none}
+</style>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:#0f1116;color:#eef0f4;border-bottom:3px solid var(--seal)}
+.bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 14px}
+.mini{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--seal);display:grid;place-items:center;font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--seal);transform:rotate(-8deg)}
+.nums{display:flex;gap:14px;flex:1;flex-wrap:wrap;row-gap:0}
+.nums div{line-height:1.1}.nums small{display:block;font-size:12px;color:#9aa2b1}
+.nums b{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.tog{flex:none;background:#1d212a;border-color:#333a46;color:#eef0f4;width:44px;padding:0;display:grid;place-items:center}
+.tog svg{width:22px;height:22px}
+.hero{max-width:760px;margin:0 auto;padding:22px 14px 6px}
+.hero h1{font-size:clamp(34px,7vw,48px);font-weight:800}
+.hero p{color:var(--mute);margin:6px 0 0}
+</style>
+<div class="bar"><div class="bar-in">
+  <div class="mini" id="mGrade" aria-label="Grade">–</div>
+  <div class="nums">
+    <div><small>Substats</small><b id="mScore">0</b></div>
+    <div><small>Beats</small><b id="mPct">0%</b></div>
+    <div><small>Base</small><b id="mBase">0</b></div>
+  </div>
+  <button class="tog" id="theme" aria-label="Switch light or dark mode"></button>
+</div></div>
+<header class="hero">
+  <h1>Visage Checker</h1>
+  <p>Monster Hunter Outlanders. Enter a visage the way it looks in game and see how good the roll is for your build.</p>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:10px 14px 40px;display:grid;gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step>h2{font-size:26px;font-weight:700;display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.step>h2 span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--seal);color:#fff;display:grid;place-items:center;font-size:18px}
+.lbl{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:1 1 auto}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lvl{display:flex;align-items:center;gap:10px}
+.lvl button{width:48px;flex:none;font-size:22px;padding:0}
+.lvl output{flex:1;text-align:center;font:700 24px "Barlow Condensed",sans-serif}
+.lvl output small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute)}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.info p{margin:6px 0 12px;font-size:15px}.info b{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.vpick{width:100%;display:flex;align-items:center;gap:10px;min-height:60px;text-align:left;background:var(--soft)}
+.vpick .nm{flex:1;font:700 21px "Barlow Condensed",sans-serif}
+.vpick .sets{display:flex;gap:5px}
+.vpick::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);margin:0 4px}
+.chips button .ink{margin-right:6px;--s:24px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.sample{font-size:13px;color:var(--mute);margin:-6px 0 12px}
+</style>
+<main>
+<section class="step" aria-labelledby="h1s">
+  <h2 id="h1s"><span>1</span>Visage</h2>
+  <p class="sample" id="sampleNote">Sample loaded: a Lv 10 Ruger Aidal. Change anything to check yours.</p>
+  <span class="lbl" style="margin-top:0">Monster</span>
+  <button class="vpick" id="vis" data-act="vopen" aria-haspopup="dialog"></button>
+  <span class="lbl">Level</span>
+  <div class="lvl"><button data-act="lvl-" aria-label="Level down">−</button><output id="lvlOut"></output><button data-act="lvl+" aria-label="Level up">+</button></div>
+  <span class="lbl">Your element</span>
+  <div class="chips" id="elem"></div>
+  <span class="lbl">Build</span>
+  <div class="chips" id="style"></div>
+  <p class="note" id="styleNote"></p>
+  <details><summary>Set and core effects</summary><div class="info" id="visInfo"></div></details>
+</section>
+
+<style>
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bs{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--soft)}
+.bs h3{font-size:18px;margin-bottom:8px}
+.tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.tiers button{padding:6px 4px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tiers button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.tiers button[aria-pressed=true]{background:var(--seal);border-color:var(--seal);color:#fff}
+.tiers button[aria-pressed=true] small{color:#ffe1da}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--seal);transition:width .3s}
+.fixed{font:700 22px "Barlow Condensed",sans-serif;margin-top:8px}
+@media(max-width:560px){.bgrid{grid-template-columns:1fr}}
+</style>
+<section class="step" aria-labelledby="h2s">
+  <h2 id="h2s"><span>2</span>Base effects</h2>
+  <div class="bgrid" id="base"></div>
+  <p class="note" id="baseNote"></p>
+</section>
+
+<style>
+.subs{display:grid;gap:10px}
+.ss{display:grid;grid-template-columns:34px minmax(0,1.3fr) minmax(0,1fr) 58px;gap:8px;align-items:center;border:2px solid var(--line);border-left-width:6px;border-radius:12px;padding:8px}
+.ss.q{border-color:var(--q)}
+.ss .n{font:700 22px "Barlow Condensed",sans-serif;text-align:center;color:var(--mute)}
+.ss .pick{text-align:left;display:flex;justify-content:space-between;gap:6px;align-items:center;background:var(--soft);min-height:48px}
+.ss.q .pick,.ss.q input{color:var(--q);font-weight:700}
+.ss .pick::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.ss input{text-align:right;font-variant-numeric:tabular-nums}
+.ss .pts{text-align:right;font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.ss .sub{grid-column:2/-1;font-size:13px;color:var(--mute);margin-top:-2px}
+.ss .sub b{color:var(--q)}
+.ss .sub .bad{color:var(--bad);font-weight:600}
+.ss.off{opacity:.45}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-bottom:12px}
+.legend span{color:var(--q)}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--q);margin-right:6px}
+.tools{display:flex;gap:8px;margin-top:12px}.tools button{flex:1}
+@media(max-width:520px){.ss{grid-template-columns:28px minmax(0,1fr) 92px}.ss .pts{grid-column:2/-1;text-align:left;font-size:16px;order:5}.ss .sub{grid-column:1/-1}}
+</style>
+<section class="step" aria-labelledby="h3s">
+  <h2 id="h3s"><span>3</span>Substats</h2>
+  <div class="legend"><span class="r0">Rare</span><span class="r1">Epic</span><span class="r2">Superior</span></div>
+  <div class="subs" id="subs"></div>
+  <div class="tools"><button data-act="clear">Clear all</button><button data-act="max">Fill perfect</button></div>
+  <p class="note">Type the number you see. The color shows its quality, same as in game. Each slot scores against the best Superior roll of that stat, times how much your build wants it, so 5 perfect rolls of your top stat = 100.</p>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.seal{width:132px;aspect-ratio:1;border-radius:50%;border:5px solid var(--seal);display:grid;place-items:center;position:relative;transform:rotate(-8deg);box-shadow:inset 0 0 0 6px var(--panel),inset 0 0 0 8px var(--seal)}
+.seal b{font:800 76px/1 "Barlow Condensed",sans-serif;color:var(--seal)}
+.seal i{position:absolute;bottom:15%;font:700 13px "Barlow Condensed",sans-serif;color:var(--seal);font-style:normal}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kv div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.kv small{display:block;font-size:13px;color:var(--mute)}
+.kv b{font:700 28px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.verdict{margin-top:14px;padding:14px;border-radius:12px;background:var(--soft);border-left:5px solid var(--seal)}
+.verdict b{font:700 21px "Barlow Condensed",sans-serif;display:block}
+.wt{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 18px}
+.wt label{font-size:14px;display:flex;justify-content:space-between;font-weight:600}
+.wt input{min-height:36px;padding:0;accent-color:var(--seal);border:0;background:none}
+@media(max-width:520px){.res{grid-template-columns:1fr;justify-items:center}.kv{width:100%}}
+</style>
+<section class="step" aria-labelledby="h4s">
+  <h2 id="h4s"><span>4</span>Result</h2>
+  <div class="res">
+    <div class="seal"><b id="grade">–</b><i id="gradeTxt">grade</i></div>
+    <div class="kv">
+      <div><small>Substat score</small><b id="sScore">0</b><small>out of 100</small></div>
+      <div><small>Better than</small><b id="sPct">0%</b><small>of random sets</small></div>
+      <div><small>A shuffle beats it</small><b id="sBeat">0%</b><small id="sTries">of the time</small></div>
+      <div><small>Base effects</small><b id="bScore">0</b><small id="bPct">out of 100</small></div>
+    </div>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <details><summary>Customize weights</summary>
+    <p class="note" style="margin-top:0">How much each stat matters to you. Picking a build resets these.</p>
+    <h3 style="font-size:18px;margin:12px 0 6px">Substats</h3><div class="wt" id="wSub"></div>
+    <h3 style="font-size:18px;margin:16px 0 6px">Base effects</h3><div class="wt" id="wBase"></div>
+  </details>
+  <p class="note">Shuffle odds assume each slot is equally likely to roll any of the 9 substats and any of the 3 qualities, since the real odds aren't published. Base values between Lv 1 and Lv 10 are estimated. Fan made, not affiliated with Capcom.</p>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-in{background:var(--panel);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));max-height:85vh;overflow:auto;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:22px;margin-bottom:12px}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sgrid button{min-height:52px;text-align:left}
+.sgrid button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+</style>
+<style>
+.vtabs{display:flex;gap:6px;margin-bottom:10px}.vtabs button{flex:1}
+.vtabs button[aria-pressed=true],.vsets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vsets{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scroll-snap-type:x proximity}
+.vsets button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;white-space:nowrap;scroll-snap-align:start}
+.vlist{display:grid;gap:6px}
+.vrow{display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;width:100%}
+.vrow .nm{flex:1;font-weight:700}
+.vrow[aria-pressed=true]{border-color:var(--seal);box-shadow:inset 0 0 0 1px var(--seal)}
+.vrow .sets{display:flex;gap:4px}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+</style>
+<div class="sheet" id="vsheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="vsheetT">
+  <h3 id="vsheetT">Pick a visage</h3>
+  <div class="vtabs" id="vtabs"></div>
+  <div class="vsets" id="vsets"></div>
+  <input type="search" id="vq" placeholder="Search monster" aria-label="Search monster" style="margin-bottom:10px">
+  <div class="vlist" id="vlist"></div>
+  <div class="tools"><button data-act="vclose">Close</button></div>
+</div></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <h3 id="sheetT">Pick a substat</h3>
+  <div class="sgrid" id="sgrid"></div>
+  <div class="tools"><button data-act="empty">Empty slot</button><button data-act="close">Cancel</button></div>
+</div></div>
+
+<script>
+{
+const ATKR=[[20,30],[36,48],[51,60]];
+const SUB={Damage:{u:'%',r:[[1.01,1.69],[2.03,2.70],[2.87,3.38]]},'Ele Crit DMG':{u:'%',r:[[1.52,2.53],[3.04,4.05],[4.30,5.06]]},Defense:{u:'',r:[[4,6],[7,9],[10,12]]}};
+for(const k of['Physical','Fire','Water','Ice','Thunder','Dragon'])SUB[k+' ATK']={u:'',r:ATKR};
+const SUBK=Object.keys(SUB),QN=['Rare','Epic','Superior'];
+const BASE={4:{'Affinity':[3.46,4.68,5.59,7.02],'Ult Charge':[3.61,4.84,5.77,7.22]},
+3:{'Elemental Dmg':[4.87,6.50,7.78,9.74],'Ult Charge':[3.38,4.48,5.37,6.67]},
+1:{'Elemental Dmg':[3.09,4.14,5.01,6.26],'Affinity':[1.82,2.49,2.91,3.64],'Ult Charge':[1.81,2.38,2.89,3.61]}};
+const TODDS={4:[20,15,10,5],3:[20,15,10,5],1:[13.3,10,6.7,3.3]};
+const FIXV={'Elemental Dmg':[4.27,8.5],'Ult Charge':[2.92,5.8]};
+const FIXED=['Nergigante','Kushala Daora','Ruger Aidal'],BASEK=['Elemental Dmg','Affinity','Ult Charge'];
+const SETS={Flames:['Fire damage +5%','After hitting a part with good or decent hitzone values, fire damage +24% for 20s'],
+Water:['Water damage +5%','Each squadmate ultimate grants water damage +6% for 60s, up to 4 stacks'],
+Thunder:['Thunder damage +5%','After dealing damage, thunder damage +5% for 12s, up to 5 stacks'],
+Combat:['Affinity +5%','After a debuff skill hits a monster, its damage taken +6% for 30s (60s cooldown)'],
+Guidance:['Ult charge rate +5%','Within 8s after an ultimate suppresses a monster, each squad ultimate grants squad damage +2.2% for 60s, up to 3 stacks'],
+Grace:['Ult charge rate +5%','When an adventurer buffs a squadmate, squad damage +6.5% for 60s'],
+Protection:['Ult charge rate +5%','Healing or shields given to squadmates +20%, squad damage +6% for 45s'],
+Dragon:['Dragon damage +5%','After using an ultimate, dragon damage +24% for 60s'],
+Resonance:['Affinity +5%','When not the Main Adventurer, ultimate damage +32%'],
+Frost:['Ice damage +5%','After hitting a monster, ice damage +24% for 8s'],
+Might:['Physical damage +5%','After a critical hit, physical damage +12% for 60s'],
+Tempest:['1 piece: elemental damage +2%. 2 piece: +3%, rising to 10% on a suppressed monster (Season 0)','']};
+const V=[['Radiant Rathian',4,'Flames','After triggering rupture damage, fire damage +10% for 20s.'],['Diablos',4,'Protection','With a physical or ailment weapon, physical damage +3.5%.'],['Black Diablos',4,'Dragon',''],['Radiant Great Jagras',4,'Guidance','After eating a BBQ, fire damage +10% for 45s. Ends early after taking 100 total damage.'],['Great Girros',4,'Grace|Thunder','Paralysis Resistance +3. Prevents paralysis.'],['Paolumu',4,'Might|Resonance','When Windproof reaches level 3, the squad ignores all wind pressure.'],['Jyuratodus',4,'Water|Frost','No movement penalty when stuck in mud.'],['Radiant Kulu-Ya-Ku',4,'Flames|Guidance','After combo damage, fire damage +16% for 10s (20s cooldown).'],['Barroth',4,'Water|Protection','With a water weapon, water damage +7%.'],['Legiana',4,'Frost','With an ice weapon, ice weapon damage +7%.'],['Tobi-Kadachi',4,'Grace|Thunder','With a thunder weapon, thunder damage +7%.'],['Pink Rathian',4,'Combat','After a debuff skill hits, monster damage taken +6% for 30s (60s cooldown).'],['Radiant Pink Rathian',4,'Resonance|Dragon','When not the Main Adventurer, ultimate elemental damage +32%.'],['Radiant Odogaron',4,'Might|Combat','After combo damage, dragon damage +10% for 15s.'],
+['Rathian',3,'Flames','With a fire weapon, fire damage +7%.'],['Rathalos',3,'Guidance|Combat','After an ultimate suppresses a monster, squad damage +6% for 30s (60s cooldown).'],['Radiant Rathalos',3,'Flames|Guidance',''],['Radiant Diablos',3,'Protection|Dragon',''],['Radiant Black Diablos',3,'Resonance',''],['Radiant Barroth',3,'Water','At max charge level, water damage +10% for 45s.'],['Anjanath',3,'Combat','After a buff squadmate skill, squad damage +3.5% for 60s.'],['Radiant Anjanath',3,'Might','During charged attacks, dragon damage +10%.'],['Pukei-Pukei',3,'Grace|Protection','When an ultimate heals a squadmate, squad damage +3.5% for 60s.'],['Radiant Pukei-Pukei',3,'Grace|Might','After a skill that uses a coating, water damage +10% for 45s.'],['Kulu-Ya-Ku',3,'Flames|Might','Instinct +1. Attacks will not be knocked back.'],['Radiant Jyuratodus',3,'Water|Protection','After using shield, squad defense +10 and squad damage +4% for 45s.'],['Radiant Paolumu',3,'Guidance','When airborne, water damage +10%.'],['Radiant Legiana',3,'Frost',''],['Great Jagras',3,'Resonance|Dragon','Quick-Bite +3. Much faster eating and item use.'],['Odogaron',3,'Dragon|Combat','Bleeding resistance +3. Prevents bleeding.'],['Radobaan',3,'Resonance|Frost','Sleep Resistance +3. Prevents sleep.'],['Radiant Radobaan',3,'Frost','After a charged skill, ice damage +10% for 15s.'],['Tzitzi-Ya-Ku',3,'Water','Daze duration +0.5s. Dazed monsters take +6% damage for 30s (60s cooldown).'],['Radiant Tzitzi-Ya-Ku',3,'Thunder','After dazing a monster, thunder damage +16% for 30s (60s cooldown).'],['Radiant Tobi-Kadachi',3,'Thunder','When dealing piercing damage, thunder damage +10%.'],['Radiant Great Girros',3,'Grace|Thunder','After combo damage, thunder damage +10% for 15s.'],['Nergigante',3,'Frost','Ice damage +15% (Season 0).'],['Kushala Daora',3,'Tempest','Elemental damage +10%, 18% against broken parts (Season 0).'],['Ruger Aidal',3,'Flames','With a fire weapon, fire damage +15% (Season 0).'],
+['Kelbi',1,'Frost|Grace',''],['Aptonoth',1,'Protection',''],['Apceros',1,'Water|Protection',''],['Hornetaur',1,'Dragon|Protection',''],['Vespoid',1,'Guidance|Thunder',''],['Gajau',1,'Water|Frost',''],['Jagras',1,'Resonance|Combat',''],['Mernos',1,'Water|Thunder',''],['Kestodon',1,'Flames|Might',''],['Raphinos',1,'Grace|Frost',''],['Shamos',1,'Grace|Resonance',''],['Barnos',1,'Flames|Dragon',''],['Girros',1,'Thunder|Combat',''],['Gastodon',1,'Might|Dragon',''],['Noios',1,'Flames|Guidance',''],['Warrior Atecoli',1,'Might|Combat',''],['Pitcher Atecoli',1,'Guidance|Resonance','']];
+const ELEMS=['Fire','Water','Ice','Thunder','Dragon'];
+const INK={Flames:'#f08a2c',Water:'#3d9be0',Frost:'#5cc8ee',Thunder:'#f2c230',Dragon:'#a46be8',Combat:'#e5484d',Might:'#ef6f3c',Grace:'#4cbf73',Guidance:'#2fb6a0',Protection:'#e6a23c',Resonance:'#e06fbf',Tempest:'#9fc3dd'};
+const ELINK={Fire:'Flames',Water:'Water',Ice:'Frost',Thunder:'Thunder',Dragon:'Dragon'};
+const nm=s=>s==='Tempest'?"Kushala Daora's Tempest":'Ink of '+s;
+const inkI=(s,sz)=>`<span class="ink" style="--c:${INK[s]};--s:${sz||28}px" title="${nm(s)}"><svg aria-hidden="true"><use href="#i-${s}"/></svg></span>`;
+const setsOf=v=>v[2].split('|');
+const STYLES={'Elemental DPS':{own:35,'Ele Crit DMG':30,Damage:30,'Physical ATK':5,Defense:0,b:{'Elemental Dmg':50,Affinity:35,'Ult Charge':15}},
+'Physical DPS':{own:0,'Ele Crit DMG':0,Damage:45,'Physical ATK':50,Defense:5,b:{'Elemental Dmg':0,Affinity:70,'Ult Charge':30}},
+'Hybrid':{own:25,'Ele Crit DMG':20,Damage:30,'Physical ATK':20,Defense:5,b:{'Elemental Dmg':35,Affinity:40,'Ult Charge':25}},
+'Support':{own:15,'Ele Crit DMG':15,Damage:40,'Physical ATK':0,Defense:30,b:{'Elemental Dmg':15,Affinity:15,'Ult Charge':70}}};
+const NOTES={'Elemental DPS':'Your element ATK, Ele Crit DMG and Damage count most.','Physical DPS':'Physical ATK and Damage count most. Affinity leads the base.','Hybrid':'A spread across element, physical and Damage.','Support':'Damage, Defense and Ult Charge, for healers and buffers.','Custom':'Using your custom weights.'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,u)=>u?(+v).toFixed(2)+'%':String(Math.round(v));
+const supMax=k=>SUB[k].r[2][1];
+const qualOf=(k,v)=>SUB[k].r.findIndex(([lo,hi])=>v>=lo-1e-9&&v<=hi+1e-9);
+
+let S={vis:'Ruger Aidal',lvl:10,elem:'Fire',style:'Elemental DPS',w:{},bw:{},base:[['Elemental Dmg',-1],['Elemental Dmg',-1]],
+subs:[['Ele Crit DMG',2.03],['Damage',1.69],['Fire ATK',24],['Dragon ATK',20],['Damage',1.01]],sample:true};
+try{const L=JSON.parse(localStorage.getItem('vcState2')||'null');if(L&&Array.isArray(L.subs)&&L.subs.length===5)S=Object.assign(S,L,{sample:false})}catch(e){}
+function setStyle(st){S.style=st;const p=STYLES[st];S.w={};for(const k of SUBK)S.w[k]=k===S.elem+' ATK'?p.own:(k in p?p[k]:0);S.bw={...p.b}}
+if(!Object.keys(S.w).length)setStyle(S.style);
+const visObj=()=>V.find(v=>v[0]===S.vis)||V[0];
+const isFixed=()=>FIXED.includes(visObj()[0]);
+const atLvl=(lv10,lv1)=>{const a=lv1??lv10/2;return a+(lv10-a)*(S.lvl-1)/9};
+
+// theme
+const sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const paintTog=()=>{$('theme').innerHTML=curTheme()==='dark'?sun:moon};
+$('theme').addEventListener('click',()=>{const t=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('vcTheme',t)}catch(e){}paintTog()});
+paintTog();
+
+// static controls
+$('elem').innerHTML=ELEMS.map(e=>`<button data-elem="${e}">${inkI(ELINK[e])}${e}</button>`).join('');
+// visage picker sheet
+const vf={cost:'All',set:null,q:''};
+function renderVList(){
+  $('vtabs').innerHTML=['All',4,3,1].map(c=>`<button data-vcost="${c}" aria-pressed="${String(vf.cost)===String(c)}">${c==='All'?'All':'Cost '+c}</button>`).join('');
+  $('vsets').innerHTML=`<button data-vset="" aria-pressed="${!vf.set}">All sets</button>`+Object.keys(INK).map(s=>`<button data-vset="${s}" aria-pressed="${vf.set===s}">${inkI(s,24)}${s}</button>`).join('');
+  const q=vf.q.trim().toLowerCase();
+  const list=V.filter(v=>(vf.cost==='All'||v[1]===+vf.cost)&&(!vf.set||setsOf(v).includes(vf.set))&&(!q||v[0].toLowerCase().includes(q))).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  $('vlist').innerHTML=list.length?list.map(v=>`<button class="vrow" data-vchoose="${esc(v[0])}" aria-pressed="${v[0]===S.vis}"><span class="cost">${v[1]}</span><span class="nm">${esc(v[0])}</span><span class="sets">${setsOf(v).map(s=>inkI(s,26)).join('')}</span></button>`).join(''):'<p class="empty">No visage matches.</p>';
+}
+$('vq').addEventListener('input',e=>{vf.q=e.target.value;renderVList()});
+let vLast=null;
+function openV(){vLast=document.activeElement;renderVList();$('vsheet').hidden=false;const sel=$('vlist').querySelector('[aria-pressed=true]')||$('vlist').querySelector('button');if(sel){sel.focus();sel.scrollIntoView({block:'center'})}}
+function closeV(){$('vsheet').hidden=true;if(vLast)vLast.focus()}
+$('vsheet').addEventListener('click',e=>{if(e.target.id==='vsheet')closeV()});
+$('style').innerHTML=Object.keys(STYLES).map(s=>`<button data-style="${s}">${s}</button>`).join('');
+
+function renderVis(){
+  const v=visObj(),sets=setsOf(v);
+  $('vis').innerHTML=`<span class="cost">${v[1]}</span><span class="nm">${esc(v[0])}</span><span class="sets">${sets.map(s=>inkI(s,28)).join('')}</span>`;
+  $('vis').setAttribute('aria-label','Visage: '+v[0]+', cost '+v[1]+'. Tap to change');
+  $('lvlOut').innerHTML=`Lv ${S.lvl}<small>${Math.floor(S.lvl/2)} of 5 substat slots open</small>`;
+  document.querySelectorAll('[data-elem]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.elem===S.elem));
+  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===S.style));
+  $('styleNote').textContent=NOTES[S.style]||'';
+  $('sampleNote').hidden=!S.sample;
+  $('visInfo').innerHTML=`<p><b>Cost ${v[1]}</b></p>`+sets.map(s=>`<p><b>${inkI(s,26)}${esc(nm(s))}</b>2 piece: ${esc(SETS[s][0])}${SETS[s][1]?'<br>4 piece: '+esc(SETS[s][1]):''}</p>`).join('')+`<p><b>Core effect</b>${v[3]?esc(v[3]):'Not listed yet.'}</p>`;
+}
+function renderBase(){
+  const v=visObj(),c=v[1],fx=isFixed(),pool=BASE[c];
+  if(fx){const k=S.base[0][0]==='Ult Charge'?'Ult Charge':'Elemental Dmg';S.base=[[k,-1],[k,-1]]}
+  else S.base=S.base.map(([k,t])=>[pool[k]?k:Object.keys(pool)[0],t<0||t>3?1:t]);
+  const est=S.lvl>1&&S.lvl<10?'≈':'';
+  $('base').innerHTML=S.base.map(([k,t],i)=>{
+    if(fx)return `<div class="bs"><h3>Base line ${i+1}</h3>${i===0?`<div class="chips">${Object.keys(FIXV).map(o=>`<button data-fx="${o}" aria-pressed="${o===k}">${o}</button>`).join('')}</div>`:''}
+      <div class="fixed">${k} +${est}${atLvl(FIXV[k][1],FIXV[k][0]).toFixed(2)}%</div><div class="meter"><i id="bm${i}"></i></div></div>`;
+    return `<div class="bs"><h3>Base line ${i+1}</h3>
+      <div class="chips">${Object.keys(pool).map(o=>`<button data-bk="${i}" data-v="${o}" aria-pressed="${o===k}">${o}</button>`).join('')}</div>
+      <div class="tiers">${pool[k].map((x,j)=>`<button data-bt="${i}" data-v="${j}" aria-pressed="${j===t}">+${est}${atLvl(x).toFixed(2)}%<small>Tier ${j+1} · ${TODDS[c][j]}%</small></button>`).join('')}</div>
+      <div class="meter"><i id="bm${i}"></i></div></div>`}).join('');
+  $('baseNote').textContent=fx?`${v[0]} has one fixed value. The stat is 50/50 Elemental or Ult Charge, and both lines always match.`
+    :`Tap the value that matches your screen. Each line rolls its own stat and tier. Values are for Lv ${S.lvl}${est?' (estimated between Lv 1 and 10)':''}. Base effects can't be resketched, so they're rated separately.`;
+}
+function renderSubs(){
+  const open=Math.floor(S.lvl/2);
+  $('subs').innerHTML=S.subs.map(([k,v],i)=>{
+    const off=i>=open,q=k&&v!==''?qualOf(k,+v):-1,inactive=k&&/ATK$/.test(k)&&k!=='Physical ATK'&&k!==S.elem+' ATK';
+    let sub;
+    if(off)sub=`Opens at Lv ${(i+1)*2}`;
+    else if(!k)sub='Tap to pick a stat';
+    else if(v==='')sub=SUB[k].r.map((r,j)=>`${QN[j]} ${fmt(r[0],SUB[k].u)}–${fmt(r[1],SUB[k].u)}`).join(' · ');
+    else if(q<0)sub=`<span class="bad">Not a possible roll for ${esc(k)}</span>`;
+    else sub=`<b>${QN[q]}</b> · ${fmt(SUB[k].r[q][0],SUB[k].u)} to ${fmt(SUB[k].r[q][1],SUB[k].u)}${inactive?' · inactive for '+S.elem:''}`;
+    return `<div class="ss${q>=0?' q r'+q:''}${off?' off':''}"><span class="n">${i+1}</span>
+      <button class="pick" data-pick="${i}" ${off?'disabled':''}>${k?esc(k):'Pick stat'}</button>
+      <input type="text" inputmode="decimal" data-sv="${i}" aria-label="Slot ${i+1} value" placeholder="${k?(SUB[k].u?'e.g. 2.03':'e.g. 24'):'value'}" value="${esc(v)}" ${off||!k?'disabled':''}>
+      <span class="pts" id="sp${i}"></span><span class="sub" id="sd${i}">${sub}</span></div>`}).join('');
+}
+function renderWeights(){
+  const sl=(o,k,g)=>{const id='w'+g+k.replace(/\W/g,'');return `<div><label for="${id}"><span>${k}</span><span>${o[k]}</span></label><input type="range" min="0" max="100" value="${o[k]}" id="${id}" data-g="${g}" data-k="${k}"></div>`};
+  $('wSub').innerHTML=SUBK.map(k=>sl(S.w,k,'s')).join('');
+  $('wBase').innerHTML=BASEK.map(k=>sl(S.bw,k,'b')).join('');
+}
+
+// scoring
+const maxW=()=>Math.max(1,...Object.values(S.w));
+const slotPts=(k,v)=>k?(S.w[k]||0)/maxW()*Math.min(1,Math.max(0,v)/supMax(k))*20:0;
+let simKey='',sim=[];
+function simulate(){
+  const key=JSON.stringify(S.w);if(key===simKey)return;simKey=key;sim=new Float64Array(20000);
+  for(let n=0;n<20000;n++){let t=0;for(let s=0;s<5;s++){const k=SUBK[Math.floor(Math.random()*9)],[lo,hi]=SUB[k].r[Math.floor(Math.random()*3)];
+    const v=SUB[k].u?lo+Math.random()*(hi-lo):lo+Math.floor(Math.random()*(hi-lo+1));t+=slotPts(k,v)}sim[n]=t}
+  sim.sort();
+}
+function baseScore(){
+  const v=visObj(),c=v[1],fx=isFixed(),mb=Math.max(1,...Object.values(S.bw));
+  const one=(k,t)=>fx?(S.bw[k]||0)/mb*50:(S.bw[k]||0)/mb*BASE[c][k][t]/BASE[c][k][3]*50;
+  const pts=S.base.map(([k,t])=>one(k,t)),tot=pts[0]+pts[1];
+  let top;
+  if(fx){const o=Object.keys(FIXV).map(k=>2*one(k,-1));top=o.filter(x=>x>=tot-1e-9).length/o.length*100}
+  else{const outs=[];for(const k in BASE[c])BASE[c][k].forEach((_,t)=>outs.push([one(k,t),TODDS[c][t]]));
+    const tw=outs.reduce((a,o)=>a+o[1],0);let ge=0;for(const a of outs)for(const b of outs)if(a[0]+b[0]>=tot-1e-9)ge+=a[1]*b[1];top=ge/tw/tw*100}
+  return {pts,tot,top,fx};
+}
+function update(){
+  try{localStorage.setItem('vcState2',JSON.stringify(S))}catch(e){}
+  simulate();
+  const open=Math.floor(S.lvl/2);let tot=0,filled=0,bad=0;
+  S.subs.forEach(([k,v],i)=>{const on=i<open&&k&&v!=='';const nv=+v;const valid=on&&qualOf(k,nv)>=0;if(on&&!valid)bad++;
+    const p=valid?slotPts(k,nv):0;if(valid)filled++;tot+=p;const el=$('sp'+i);if(el)el.textContent=valid?'+'+p.toFixed(1):''});
+  let lo=0,hi=sim.length;while(lo<hi){const m=(lo+hi)>>1;if(sim[m]<tot)lo=m+1;else hi=m}
+  let le=lo;while(le<sim.length&&sim[le]<=tot)le++;
+  const pct=lo/sim.length*100,beat=(sim.length-le)/sim.length*100,b=baseScore();
+  b.pts.forEach((p,i)=>{const m=$('bm'+i);if(m)m.style.width=(p*2)+'%'});
+  const g=!filled?['–','no substats']:pct>=95?['S','God roll']:pct>=85?['A','Great']:pct>=65?['B','Good']:pct>=35?['C','Average']:['D','Weak'];
+  $('grade').textContent=$('mGrade').textContent=g[0];$('gradeTxt').textContent=g[1];
+  $('sScore').textContent=$('mScore').textContent=tot.toFixed(1);
+  $('sPct').textContent=$('mPct').textContent=Math.round(pct)+'%';
+  $('sBeat').textContent=beat.toFixed(1)+'%';$('sTries').textContent=beat>0?'about 1 in '+Math.max(1,Math.round(100/beat))+' shuffles':'of the time';
+  $('bScore').textContent=$('mBase').textContent=b.tot.toFixed(0);
+  $('bPct').textContent=b.fx?'fixed value':'top '+Math.max(.1,b.top).toFixed(1)+'% of base rolls';
+  const strong=b.tot>=60;let msg;
+  if(bad)msg=`<b>Check your numbers.</b> ${bad} substat value${bad>1?'s don\'t':' doesn\'t'} match any possible roll. Look for the red line.`;
+  else if(open<5)msg=`<b>Level it up first.</b> ${5-open} substat slot${5-open>1?'s are':' is'} still locked. Shuffling opens once all 5 slots are filled at Lv 10.`;
+  else if(filled<5)msg=`<b>Fill every slot.</b> Enter all 5 substats to get a fair grade. Shuffle only works once all 5 are filled.`;
+  else if(g[0]==='S'||g[0]==='A')msg=`<b>Keep it.</b> These substats beat ${Math.round(pct)}% of random sets, and only ${beat.toFixed(1)}% of shuffles would do better. Save your brushes.`;
+  else if(strong)msg=`<b>Worth resketching.</b> The base effects are strong for your build, and ${Math.round(beat)}% of shuffles would score higher than these substats.`;
+  else msg=`<b>Don't spend brushes here.</b> The base effects are weak for your build. Use it for its set bonus until a better copy drops.`;
+  $('verdict').innerHTML=msg;
+}
+function renderAll(){renderVis();renderBase();renderSubs();renderWeights();update()}
+const touch=()=>{if(S.sample){S.sample=false;$('sampleNote').hidden=true}};
+
+// events
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const a=t.dataset.act;
+  if(a==='vopen')openV();
+  else if(a==='vclose')closeV();
+  else if(t.dataset.vcost!==undefined){vf.cost=t.dataset.vcost;renderVList()}
+  else if(t.dataset.vset!==undefined){vf.set=t.dataset.vset||null;renderVList()}
+  else if(t.dataset.vchoose!==undefined){touch();S.vis=t.dataset.vchoose;closeV();renderAll()}
+  else if(a==='lvl-'||a==='lvl+'){touch();S.lvl=Math.min(10,Math.max(1,S.lvl+(a==='lvl+'?1:-1)));renderVis();renderBase();renderSubs();update()}
+  else if(t.dataset.elem){touch();S.elem=t.dataset.elem;if(S.style!=='Custom')setStyle(S.style);renderAll()}
+  else if(t.dataset.style){touch();setStyle(t.dataset.style);renderAll()}
+  else if(t.dataset.fx){touch();S.base=[[t.dataset.fx,-1],[t.dataset.fx,-1]];renderBase();update()}
+  else if(t.dataset.bk){touch();S.base[+t.dataset.bk][0]=t.dataset.v;renderBase();update()}
+  else if(t.dataset.bt){touch();S.base[+t.dataset.bt][1]=+t.dataset.v;renderBase();update()}
+  else if(t.dataset.pick){openSheet(+t.dataset.pick)}
+  else if(t.dataset.choose!==undefined){touch();S.subs[sheetSlot]=[t.dataset.choose,''];closeSheet();renderSubs();update();const inp=document.querySelector(`[data-sv="${sheetSlot}"]`);if(inp)inp.focus()}
+  else if(a==='empty'){touch();S.subs[sheetSlot]=[null,''];closeSheet();renderSubs();update()}
+  else if(a==='close')closeSheet();
+  else if(a==='clear'){touch();S.subs=S.subs.map(()=>[null,'']);renderSubs();update()}
+  else if(a==='max'){touch();const top=SUBK.reduce((x,k)=>S.w[k]>S.w[x]?k:x,SUBK[0]);S.subs=S.subs.map(()=>[top,supMax(top)]);renderSubs();update()}
+});
+$('subs').addEventListener('input',e=>{const t=e.target;if(t.dataset.sv===undefined)return;touch();const i=+t.dataset.sv;S.subs[i][1]=t.value.replace(',','.').replace(/[^\d.]/g,'');update();
+  const [k,v]=S.subs[i],q=v===''?-1:qualOf(k,+v),row=t.closest('.ss');row.className='ss'+(q>=0?' q r'+q:'');
+  const d=$('sd'+i);if(v==='')d.textContent='Type the value you see';else if(q<0)d.innerHTML=`<span class="bad">Not a possible roll for ${esc(k)}</span>`;else{const inactive=/ATK$/.test(k)&&k!=='Physical ATK'&&k!==S.elem+' ATK';d.innerHTML=`<b>${QN[q]}</b> · ${fmt(SUB[k].r[q][0],SUB[k].u)} to ${fmt(SUB[k].r[q][1],SUB[k].u)}${inactive?' · inactive for '+S.elem:''}`}});
+document.querySelector('#h4s').parentElement.addEventListener('input',e=>{const t=e.target;if(t.type!=='range')return;touch();(t.dataset.g==='s'?S.w:S.bw)[t.dataset.k]=+t.value;
+  t.previousElementSibling.lastElementChild.textContent=t.value;S.style='Custom';renderVis();renderBase();renderSubs();update()});
+
+// stat picker sheet
+let sheetSlot=0,lastFocus=null;
+function openSheet(i){sheetSlot=i;lastFocus=document.activeElement;
+  $('sheetT').textContent=`Pick a substat for slot ${i+1}`;
+  $('sgrid').innerHTML=SUBK.map(k=>{const r=SUB[k].r,inactive=/ATK$/.test(k)&&k!=='Physical ATK'&&k!==S.elem+' ATK';
+    return `<button data-choose="${k}" aria-pressed="${S.subs[i][0]===k}">${k}<small>${fmt(r[0][0],SUB[k].u)} to ${fmt(r[2][1],SUB[k].u)}${inactive?' · inactive':S.w[k]?' · weight '+S.w[k]:''}</small></button>`}).join('');
+  $('sheet').hidden=false;$('sgrid').querySelector('button').focus()}
+function closeSheet(){$('sheet').hidden=true;if(lastFocus)lastFocus.focus()}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('sheet').hidden)closeSheet();else if(!$('vsheet').hidden)closeV()});
+
+renderAll();
+}
+</script>
+</body>
+</html>
