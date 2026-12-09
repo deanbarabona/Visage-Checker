@@ -64,7 +64,7 @@ select,input{font-size:16px;background:var(--soft);border:1px solid var(--line);
   <div class="mini" id="mGrade" aria-label="Grade">–</div>
   <div class="nums">
     <div><small>Substats</small><b id="mScore">0</b></div>
-    <div><small>Beats</small><b id="mPct">0%</b></div>
+    <div><small id="mPctL">Beats</small><b id="mPct">0%</b></div>
     <div><small>Base</small><b id="mBase">0</b></div>
   </div>
   <button class="tog" id="theme" aria-label="Switch light or dark mode"></button>
@@ -377,8 +377,11 @@ function baseScore(){
   if(fx){const o=Object.keys(FIXV).map(k=>2*one(k,-1));top=o.filter(x=>x>=tot-1e-9).length/o.length*100}
   else{const outs=[];for(const k in BASE[c])BASE[c][k].forEach((_,t)=>outs.push([one(k,t),TODDS[c][t]]));
     const tw=outs.reduce((a,o)=>a+o[1],0);let ge=0;for(const a of outs)for(const b of outs)if(a[0]+b[0]>=tot-1e-9)ge+=a[1]*b[1];top=ge/tw/tw*100}
-  return {pts,tot,top,fx};
+  const best=fx?Math.max(...Object.keys(FIXV).map(k=>2*one(k,-1))):2*Math.max(...Object.keys(BASE[c]).map(k=>one(k,3)));
+  return {pts,tot,top,fx,best,rel:best>0?tot/best:0};
 }
+const SETFIT={'Elemental DPS':e=>[ELINK[e],'Combat','Resonance','Tempest'],'Physical DPS':()=>['Might','Combat','Resonance'],'Hybrid':e=>[ELINK[e],'Might','Combat','Tempest'],'Support':()=>['Grace','Protection','Guidance']};
+const setFit=()=>SETFIT[S.style]?setsOf(visObj()).filter(s=>SETFIT[S.style](S.elem).includes(s)):[];
 function update(){
   try{localStorage.setItem('vcState2',JSON.stringify(S))}catch(e){}
   simulate();
@@ -392,13 +395,23 @@ function update(){
   const g=!filled?['–','no substats']:pct>=95?['S','God roll']:pct>=85?['A','Great']:pct>=65?['B','Good']:pct>=35?['C','Average']:['D','Weak'];
   $('grade').textContent=$('mGrade').textContent=g[0];$('gradeTxt').textContent=g[1];
   $('sScore').textContent=$('mScore').textContent=tot.toFixed(1);
-  $('sPct').textContent=$('mPct').textContent=Math.round(pct)+'%';
+  $('sPct').textContent=Math.round(pct)+'%';
   $('sBeat').textContent=beat.toFixed(1)+'%';$('sTries').textContent=beat>0?'about 1 in '+Math.max(1,Math.round(100/beat))+' shuffles':'of the time';
   $('bScore').textContent=$('mBase').textContent=b.tot.toFixed(0);
-  $('bPct').textContent=b.fx?'fixed value':'top '+Math.max(.1,b.top).toFixed(1)+'% of base rolls';
-  const strong=b.tot>=60;let msg;
+  const relP=Math.round(b.rel*100);
+  $('bPct').textContent=(b.fx?'fixed value':'top '+Math.max(.1,b.top).toFixed(1)+'% of rolls')+' · '+relP+'% of best';
+  const strong=b.rel>=0.6,fit=setFit(),v=visObj();let msg,up=null;
+  const setTxt=fit.length?`${nm(fit[0])} fits your build.`:S.style==='Custom'?'':`Its set doesn't really fit a ${S.elem} ${S.style} build.`;
+  if(S.lvl<10){
+    if(b.rel>=0.75)up=['Yes',`<b>Worth upgrading.</b> The base rolled ${relP}% of the best possible for a cost ${v[1]} on your build. ${setTxt} Substats roll as you level, and bad ones can be resketched at Lv 10.`];
+    else if(b.rel>=0.5)up=fit.length?['Yes',`<b>Worth upgrading for the set.</b> The base is decent (${relP}% of the best possible), and ${nm(fit[0])} fits your build.`]
+      :['Maybe',`<b>Maybe.</b> Decent base (${relP}% of the best possible), but the set doesn't fit your build. Only upgrade it if you need a cost ${v[1]} piece.`];
+    else up=fit.length?['Maybe',`<b>Only if you need the set piece.</b> The base is weak for your build (${relP}% of the best possible). Keep an eye out for a better copy.`]
+      :['No',`<b>Feed it.</b> The base is weak for your build (${relP}% of the best possible) and the set doesn't fit. Save your materials for a better drop.`];
+  }
+  $('mPctL').textContent=up?'Upgrade?':'Beats';$('mPct').textContent=up?up[0]:Math.round(pct)+'%';
   if(bad)msg=`<b>Check your numbers.</b> ${bad} substat value${bad>1?'s don\'t':' doesn\'t'} match any possible roll. Look for the red line.`;
-  else if(open<5)msg=`<b>Level it up first.</b> ${5-open} substat slot${5-open>1?'s are':' is'} still locked. Shuffling opens once all 5 slots are filled at Lv 10.`;
+  else if(up)msg=up[1];
   else if(filled<5)msg=`<b>Fill every slot.</b> Enter all 5 substats to get a fair grade. Shuffle only works once all 5 are filled.`;
   else if(g[0]==='S'||g[0]==='A')msg=`<b>Keep it.</b> These substats beat ${Math.round(pct)}% of random sets, and only ${beat.toFixed(1)}% of shuffles would do better. Save your brushes.`;
   else if(strong)msg=`<b>Worth resketching.</b> The base effects are strong for your build, and ${Math.round(beat)}% of shuffles would score higher than these substats.`;
